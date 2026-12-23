@@ -1031,6 +1031,36 @@
       "tested": false
     },
     {
+      "id": "melco-emt16x",
+      "brand": "Melco",
+      "name": "Melco EMT16X",
+      "hoops": [
+        "410x400",
+        "410x383",
+        "397x268.5",
+        "384.6x385.8",
+        "320x260.4",
+        "184.7x184.7",
+        "143.5x143.5",
+        "113.9x113.9",
+        "85.6x85.6",
+        "58.2x58.2"
+      ],
+      "default_hoop": "410x400",
+      "round_hoops": [
+        "184.7x184.7",
+        "143.5x143.5",
+        "113.9x113.9",
+        "85.6x85.6",
+        "58.2x58.2"
+      ],
+      "spm": 1500,
+      "format": "exp",
+      "min_stitch_mm": 0.4,
+      "source": "Melco Design Shop's Hoop.mdb, machine 'EMT16 / EMT16 PLUS / EMT16X': sew fields (full field 410 × 400 mm; the 58.2 to 184.7 mm round hoops are circles) and flat speed up to 1,500 spm. Reads EXP as Melco OS's. Untested from ZigZag.",
+      "tested": false
+    },
+    {
       "id": "melco-bravo",
       "brand": "Melco",
       "name": "Melco Bravo",

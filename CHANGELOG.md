@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Melco EMT16X** is one of ZigZag's machines, alongside the Summit and Bravo:
+  full sew field 410 × 400 mm, Melco's standard rectangular and round hoops
+  from Design Shop's hoop database (the 58.2 to 184.7 mm rounds are circles),
+  EXP, 1,500 spm flat and 0.4 mm shortest stitch.
 - **Hoops are drawn in their real shape.** A hoop can be a plain rectangle,
   a rectangle with rounded corners (HoopMaster's Mighty Hoops, from their
   frame maps) or a circle (the Mighty Hoop 4.375″ round, now in the menu, and
