@@ -6628,6 +6628,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "배치선을 왕복으로 박아 더 잘 보이게 합니다."
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "겹침 아래 자르기"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "나중 도형이 이 조각 위에 수놓이는 곳에서 윤곽선을 줄여 천과 덮개가 그 도형 아래에서 끝나게 합니다. 문서 패널의 겹침 제거가 켜져 있어야 합니다. 끄면 아래에 가려지는 부분까지 모두 수놓습니다."
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "덮개 스티치"
 

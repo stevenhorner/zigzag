@@ -5735,19 +5735,55 @@ impl Design {
     }
 }
 
-/// How far a trimmed appliqué goes on under what covers it, units (1 mm:
+/// The least a trimmed appliqué goes on under what covers it, units (1 mm:
 /// more than a fill's [`PlanOptions::overlap`]). It's fabric, laid down and
 /// cut by hand: its edge has to stay caught under the satin on top, but no
 /// more of it than that is to show through, or add bulk.
+///
+/// Its own cover and tack-down are sewn round the trimmed edge, and reach
+/// back from it towards where the piece shows. So it goes under by as far as
+/// they reach and [`PlanOptions::overlap`] more, where that's further than
+/// this: they finish under what's on top, not beside it (see
+/// [`applique_tuck`]).
 pub const APPLIQUE_OVERLAP: f64 = 10.0;
 
 /// Whether what's sewn over `s` cuts it as a piece of fabric: a whole
 /// appliqué. One broken apart isn't cut: its steps are objects of their
 /// own with the same outline, each over the one before, and they have to
 /// keep to the same one. (Nor one whose stitches were edited: those are
-/// sewn as they are.)
+/// sewn as they are. Nor one that's asked to be sewn whole, see
+/// [`Params::applique_trim`].)
 fn trims_applique(s: &Shape) -> bool {
-    s.params.kind == Some(Kind::Applique) && s.params.step.is_none() && s.stitches.is_none()
+    s.params.kind == Some(Kind::Applique)
+        && s.params.step.is_none()
+        && s.stitches.is_none()
+        && s.params.applique_trim != Some(false)
+}
+
+/// How far the outline of appliqué `s` goes on under what covers it, units
+/// (see [`APPLIQUE_OVERLAP`]): what's sewn round it reaches no nearer the
+/// edge of what's on top than [`PlanOptions::overlap`].
+fn applique_tuck(s: &Shape, opt: &PlanOptions) -> f64 {
+    use crate::params::{AppliqueCover, AppliqueTack};
+    let p = &s.params;
+    let cover = match p.applique_cover() {
+        // (Pull compensation makes each stitch longer at both ends.)
+        AppliqueCover::Satin => {
+            let w = mm(p.width.unwrap_or(defaults::APPLIQUE_WIDTH));
+            line_reach(s) + mm(p.satin_pull(&opt.fabric)).min(satin::PULL_SHARE * w).max(0.0)
+        }
+        // (Prongs go their whole width into the piece, not half of it
+        // either side as [`line_reach`] has it.)
+        AppliqueCover::E | AppliqueCover::V => mm(p.applique_prongs().0),
+    };
+    // (Under a narrow cover, the tack-down can reach further in.)
+    let tack = match p.applique_tack() {
+        None | Some(AppliqueTack::Off) => 0.0,
+        Some(AppliqueTack::Zigzag) => mm(defaults::APPLIQUE_TACK_WIDTH) / 2.0,
+        Some(AppliqueTack::E | AppliqueTack::V) => mm(defaults::APPLIQUE_TACK_PRONG),
+        Some(AppliqueTack::Run) => mm(defaults::APPLIQUE_TACK_RUN_INSET),
+    };
+    (cover.max(tack) + opt.overlap).max(APPLIQUE_OVERLAP)
 }
 
 /// Whether all of what `s` covers (see [`coverage`]) hides a satin or an
@@ -6037,7 +6073,7 @@ fn effective_geometry_for(
             geo_keys[i].hash(&mut h);
             (*rule == FillRule::EvenOdd).hash(&mut h);
             opt.overlap.to_bits().hash(&mut h);
-            applique.hash(&mut h);
+            applique.then(|| applique_tuck(s, opt).to_bits()).hash(&mut h);
             for &j in &on_top {
                 cover_keys[j].hash(&mut h);
             }
@@ -6065,7 +6101,7 @@ fn effective_geometry_for(
         };
         let whole = || (i, key, shapes[i].geometry.clone());
         let applique = trims_applique(&shapes[i]);
-        let tuck = if applique { APPLIQUE_OVERLAP } else { opt.overlap };
+        let tuck = if applique { applique_tuck(&shapes[i], opt) } else { opt.overlap };
         let Some((covered, shrunk)) = hidden_area(&bounds[i], &on_top, &cover, tuck) else {
             return whole();
         };
@@ -6253,6 +6289,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
             s.params.contour_opens().hash(&mut h);
             if kind == Kind::Applique {
                 (s.params.step, s.stitches.is_some()).hash(&mut h);
+                trims_applique(s).then(|| applique_tuck(s, opt).to_bits()).hash(&mut h);
             }
             if kind == Kind::Satin {
                 s.params.hash_canonical(&mut h);
@@ -17428,6 +17465,9 @@ mod tests {
         let (on, off) = (plan("t", &pair, &overlaps_on(true)), plan("t", &pair, &overlaps_on(false)));
         assert_eq!(needles(&off, 0), needles(&plan("t", &pair[..1], &overlaps_on(false)), 0), "whole when left on");
         assert_eq!((on.per_shape[1], on.trim_count(), on.blocks.len()), (off.per_shape[1], off.trim_count(), off.blocks.len()));
+        // (Half the 3 mm cover, the 0.15 mm it's pulled out and 0.5 mm.)
+        let tuck = applique_tuck(&pair[0], &overlaps_on(true));
+        assert!((tuck - 21.5).abs() < 1e-9, "{tuck}");
         // How deep under the upper piece (from its outline) a point is.
         let deep = |q: &P| (q.x - 250.0).min(q.y - 250.0);
         let deepest = |b: &Block| b.runs.iter().flat_map(|r| &r.pts).map(deep).fold(f64::MIN, f64::max);
@@ -17438,17 +17478,77 @@ mod tests {
             assert_eq!(on.applique_steps.get(&k), Some(&step));
             assert_eq!(on.block_shapes[k], vec![0]);
             let block = &on.blocks[k];
-            assert!(deepest(block) <= APPLIQUE_OVERLAP + half * 1.5 + 0.5, "{step:?}: {}", deepest(block));
+            assert!(deepest(block) <= tuck + half * 1.5 + 0.5, "{step:?}: {}", deepest(block));
             assert!(deepest(&off.blocks[k]) > 140.0, "{step:?}");
             // Closed, and all round the notch as well as the outside.
             let [run] = &block.runs[..] else { panic!("{step:?}: {} runs", block.runs.len()) };
-            assert!(run.pts[0].dist(run.pts[run.pts.len() - 1]) < 2.0 * half + 5.0, "{step:?} is open");
-            let edge = 250.0 + APPLIQUE_OVERLAP;
+            // (It may begin and end either side of a corner: across it.)
+            let across = 2.0 * half * std::f64::consts::SQRT_2 + 5.0;
+            assert!(run.pts[0].dist(run.pts[run.pts.len() - 1]) < across, "{step:?} is open");
+            let edge = 250.0 + tuck;
             for at in [(0.0, 200.0), (200.0, 0.0), (400.0, 130.0), (130.0, 400.0), (edge, 330.0), (330.0, edge)] {
                 let at = P::new(at.0, at.1);
                 let d = run.pts.iter().map(|q| q.dist(at)).fold(f64::MAX, f64::min);
                 assert!(d <= half + 14.0, "{step:?}: nothing within {d:.1} of {at:?}");
             }
+        }
+    }
+
+    #[test]
+    fn a_trimmed_appliques_stitches_all_finish_under_what_is_over_it() {
+        use crate::params::{AppliqueCover, AppliqueTack};
+        let [lower, upper] = overlapping_appliques();
+        let with = |set: &dyn Fn(&mut Params)| {
+            let mut s = lower.clone();
+            set(&mut s.params);
+            s
+        };
+        let cases = [
+            ("stock", with(&|_| ())),
+            ("3 mm", with(&|p| p.width = Some(3.0))),
+            ("6 mm", with(&|p| p.width = Some(6.0))),
+            ("outside", with(&|p| p.satin_position = Some(0.0))),
+            ("inside", with(&|p| p.satin_position = Some(100.0))),
+            ("pulled out", with(&|p| p.pull = Some(1.0))),
+            ("e", with(&|p| p.applique_cover = Some(AppliqueCover::E))),
+            ("v", with(&|p| p.applique_cover = Some(AppliqueCover::V))),
+            ("wide e", with(&|p| (p.applique_cover, p.width) = (Some(AppliqueCover::E), Some(5.0)))),
+            ("narrow, e tack", with(&|p| (p.applique_tack, p.width) = (Some(AppliqueTack::E), Some(1.0)))),
+            ("narrow, run tack", with(&|p| (p.applique_tack, p.width) = (Some(AppliqueTack::Run), Some(1.0)))),
+        ];
+        // One cache for all: a setting changed cuts the piece again.
+        let mut cache = PlanCache::default();
+        for (name, s) in cases {
+            let steps = s.params.applique_steps().len();
+            let pair = [s, upper.clone()];
+            let on = plan_cached("t", &pair, &overlaps_on(true), &mut cache);
+            assert!(same_stitches(&on, &plan("t", &pair, &overlaps_on(true))), "{name}: from the cache");
+            // Clear of the piece's own outer edges (0 and 400, and 6 mm of
+            // cover), all there is is sewn round where it's trimmed.
+            let trimmed = |q: &&P| [q.x, q.y].iter().all(|v| (180.0..350.0).contains(v));
+            for block in &on.blocks[..steps] {
+                let near: Vec<P> = block.runs.iter().flat_map(|r| &r.pts).filter(trimmed).copied().collect();
+                assert!(!near.is_empty(), "{name}");
+                let least = near.iter().map(|q| (q.x - 250.0).min(q.y - 250.0)).fold(f64::MAX, f64::min);
+                assert!(least >= 4.0, "{name}: a stitch {least:.1} inside the upper outline");
+            }
+        }
+    }
+
+    #[test]
+    fn an_applique_asked_to_be_whole_is_not_trimmed() {
+        let mut pair = overlapping_appliques();
+        let (on, off) = (overlaps_on(true), overlaps_on(false));
+        let whole = plan("t", &pair, &off);
+        let mut cache = PlanCache::default();
+        for (trim, trimmed) in [(None, true), (Some(false), false), (Some(true), true)] {
+            pair[0].params.applique_trim = trim;
+            // (Set on what was just planned without it.)
+            let d = plan_cached("t", &pair, &on, &mut cache);
+            assert_eq!(same_stitches(&d, &whole), !trimmed, "{trim:?}");
+            assert_eq!(d.per_shape[0] == whole.per_shape[0], !trimmed, "{trim:?}");
+            let geometry = effective_geometry(&pair, &[0, 1], &on);
+            assert_eq!(geometry_key(&geometry[0]) == geometry_key(&pair[0].geometry), !trimmed, "{trim:?}");
         }
     }
 

@@ -1619,7 +1619,7 @@ fn lap_rows(top: &mut Polyline, r: &Rails, p: &SatinParams, laps: &Laps) {
 /// a satin a few millimetres wide the setting's pull is less than this; on
 /// a hairline, a serif or a script letter's thin stroke half a millimetre
 /// across, the full pull would sew it nearly twice its width.
-const PULL_SHARE: f64 = 0.1;
+pub(crate) const PULL_SHARE: f64 = 0.1;
 
 /// A stitch from `a` to `b` lengthened by `pull` at each end, but by no
 /// more than [`PULL_SHARE`] of its length.

@@ -6706,6 +6706,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr ""
 

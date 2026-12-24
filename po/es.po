@@ -6709,6 +6709,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Borda la línea de colocación de ida y vuelta, para que se vea mejor."
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "Recortar bajo superposiciones"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "Donde se borda una forma posterior sobre esta pieza, recorta su contorno para que la tela y la cubierta terminen debajo de esa forma. Requiere Quitar superposiciones en el panel Documento. Desactivado: la borda entera por debajo."
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Puntada de cubierta"
 

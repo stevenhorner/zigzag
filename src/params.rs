@@ -32,6 +32,8 @@
 //!   material=1 appliqué: sew the outline on the appliqué fabric first, then
 //!              stop, to cut the piece out on
 //!   place2=1   appliqué: sew the placement line twice
+//!   trimapp=0  appliqué: sewn whole even where later shapes are sewn over it
+//!              (trimapp=1, or unset: trimmed there, with Remove overlaps on)
 //!   border     satin on a filled shape follows its outline instead of filling it
 //!              (couching: border=0 fills the shape with rows of yarn)
 //!   follow=F   contour fill's rows go round the outline (shape) or in circles (circle).
@@ -703,6 +705,10 @@ pub struct Params {
     /// An appliqué's placement line is sewn twice, there and back, to
     /// show up better. `place2=1` in an id.
     pub applique_place_twice: Option<bool>,
+    /// A whole appliqué is trimmed where later shapes are sewn over it
+    /// (with [`crate::design::PlanOptions::remove_overlaps`]): `None`, it
+    /// is; `Some(false)`, it's sewn whole under them. `trimapp=0` in an id.
+    pub applique_trim: Option<bool>,
     /// The cut, stop or join said of this object was set by an agent,
     /// not by hand: the lists show it as they show what ZigZag decides
     /// (an agent's choices are automatic ones, made for the person).
@@ -1064,6 +1070,7 @@ impl Params {
             applique_cover,
             applique_material,
             applique_place_twice,
+            applique_trim,
             agent_set,
             letters,
             trim_before,
@@ -1170,6 +1177,7 @@ impl Params {
         applique_cover.hash(h);
         applique_material.hash(h);
         applique_place_twice.hash(h);
+        applique_trim.hash(h);
         agent_set.hash(h);
         letters.hash(h);
         trim_before.hash(h);
@@ -1836,6 +1844,7 @@ impl Params {
             applique_cover: child.applique_cover.or(self.applique_cover),
             applique_material: child.applique_material.or(self.applique_material),
             applique_place_twice: child.applique_place_twice.or(self.applique_place_twice),
+            applique_trim: child.applique_trim.or(self.applique_trim),
             trim_before: child.trim_before.or(self.trim_before),
             hide: child.hide.or(self.hide),
             lock: child.lock.or(self.lock),
@@ -2063,6 +2072,7 @@ impl Params {
             "cover" => self.applique_cover = AppliqueCover::parse(v),
             "material" => self.applique_material = flag.filter(|&on| on),
             "place2" => self.applique_place_twice = flag.filter(|&on| on),
+            "trimapp" => self.applique_trim = flag,
             "set" => self.agent_set = (v == "agent").then_some(true),
             "letters" => {
                 let said: Vec<(usize, Link)> = v
@@ -2154,6 +2164,9 @@ impl Params {
         }
         if self.applique_place_twice == Some(true) {
             t.push("place2=1".into());
+        }
+        if let Some(on) = self.applique_trim {
+            t.push(format!("trimapp={}", u8::from(on)));
         }
         if self.agent_set == Some(true) {
             t.push("set=agent".into());
@@ -2651,6 +2664,24 @@ mod tests {
         for bad in ["guide=1:2", "guide=0:0+1:2:3", "guide=0:0+x:1", "guide="] {
             assert_eq!(Params::parse(&format!("leaf {bad}")).guide, None, "{bad}");
         }
+    }
+
+    #[test]
+    fn an_appliques_trim_under_overlaps_round_trips_and_inherits() {
+        let off = Params::parse("applique trimapp=0");
+        let on = Params::parse("applique trimapp=1");
+        let unset = Params::parse("applique");
+        assert_eq!((off.applique_trim, on.applique_trim, unset.applique_trim), (Some(false), Some(true), None));
+        for p in [&off, &on, &unset] {
+            assert_eq!(&Params::parse(&p.tokens().join(" ")), p);
+        }
+        assert!(off.tokens().iter().any(|t| t == "trimapp=0"));
+        assert!(on.tokens().iter().any(|t| t == "trimapp=1"));
+        assert!(!unset.tokens().iter().any(|t| t.starts_with("trimapp")));
+        // An object's own over its group's; the group's where it has none.
+        assert_eq!(off.merged(&on).applique_trim, Some(true));
+        assert_eq!(on.merged(&off).applique_trim, Some(false));
+        assert_eq!(off.merged(&unset).applique_trim, Some(false));
     }
 
     #[test]

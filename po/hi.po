@@ -6709,6 +6709,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "प्लेसमेंट लाइन को आगे-पीछे सिलता है, ताकि वह आसानी से दिखे।"
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "ओवरलैप के नीचे काटें"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "जहाँ बाद की कोई आकृति इस टुकड़े के ऊपर सिली जाती है, वहाँ इसकी आउटलाइन को पीछे काटता है, ताकि कपड़ा और कवर उस आकृति के नीचे ख़त्म हों। इसके लिए डॉक्यूमेंट पैनल में “ओवरलैप हटाएँ” चालू होना चाहिए। बंद: इसे नीचे पूरा सिलता है।"
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "कवर स्टिच"
 

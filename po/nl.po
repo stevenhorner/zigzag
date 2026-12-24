@@ -6709,6 +6709,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Borduurt de plaatsingslijn heen en terug, zodat je hem beter ziet."
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "Bijsnijden onder overlap"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "Waar een latere vorm over dit stuk wordt geborduurd, wordt de omtrek ingekort zodat stof en dekking onder die vorm eindigen. Hiervoor moet Verwijder overlap in het paneel Document aanstaan. Uit: borduurt het er heel onder."
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Dekrandsteek"
 

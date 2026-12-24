@@ -6628,6 +6628,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Thêu đường định vị đi rồi về để dễ thấy hơn."
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "Cắt bớt dưới phần chồng"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "Ở chỗ một hình sau được thêu đè lên miếng này, thu đường viền của nó lại để vải và viền phủ kết thúc bên dưới hình đó. Cần bật Bỏ phần chồng trong bảng Tài liệu. Tắt: thêu nguyên cả miếng bên dưới."
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Mũi viền phủ"
 

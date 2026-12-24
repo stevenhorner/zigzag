@@ -6709,6 +6709,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Yerleştirme çizgisini gidip gelerek diker, böylece daha kolay görülür."
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "Örtüşme altında kırp"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "Sonraki bir şekil bu parçanın üzerine dikildiğinde, kumaşı ve kaplaması o şeklin altında bitsin diye anahattını geri keser. Belge panelinde Örtüşmeleri kaldır açık olmalıdır. Kapalı: altta bütün olarak diker."
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Kaplama dikişi"
 

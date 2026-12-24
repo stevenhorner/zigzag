@@ -6628,6 +6628,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "配置線を往復して縫い、見やすくします。"
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "重なりの下をカット"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "後の図形がこのピースの上に縫われる部分で輪郭を切り詰め、布とカバーがその図形の下で終わるようにします。「書類」パネルの「重なりを削除」がオンのときに働きます。オフ：下に隠れる部分もすべて縫います。"
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "カバーステッチ"
 

@@ -6790,6 +6790,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Haftuje linię umieszczenia tam i z powrotem, by była lepiej widoczna."
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "Przytnij pod nakładaniem"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "Tam, gdzie późniejszy kształt jest haftowany na tym elemencie, przycina jego kontur, by tkanina i pokrycie kończyły się pod tym kształtem. Wymaga włączenia Usuń nakładanie w panelu Dokument. Wyłączone: haftuje go pod spodem w całości."
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Ścieg pokrycia"
 

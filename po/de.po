@@ -6707,6 +6707,14 @@ msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Stickt die Platzierungslinie hin und zurück, damit sie besser zu sehen ist."
 
 #: src/studio/dock.rs
+msgid "Trim under overlaps"
+msgstr "Unter Überlappungen kürzen"
+
+#: src/studio/dock.rs
+msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgstr "Wo eine spätere Form über dieses Stück gestickt wird, wird sein Umriss zurückgeschnitten, damit Stoff und Abdeckung unter dieser Form enden. Dafür muss „Überlappungen entfernen“ im Bedienfeld „Dokument“ an sein. Aus: Es wird darunter ganz gestickt."
+
+#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Abdeckstich"
 
