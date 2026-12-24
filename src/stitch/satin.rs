@@ -1456,6 +1456,152 @@ fn last_stitch(pts: &[P]) -> Polyline {
     pts[pts.len().saturating_sub(2)..].to_vec()
 }
 
+/// A stretch of a column that's partly hidden (see [`column_under`]).
+enum Part {
+    /// The run along its center.
+    Hidden(Polyline),
+    Shown { underlay: Polyline, center: Polyline, top: Top, rails: Rails },
+}
+
+/// A partly hidden column's `parts` as one path: the underlay all along
+/// them, then the top stitches, back from the end if the underlay of each
+/// leaves off there (`at_end`). `begins` and `ends`: what's sewn before
+/// them and after. As [`column_marked`] gives it.
+fn sew_parts(
+    parts: &[Part],
+    at_end: bool,
+    p: &SatinParams,
+    laps: &Laps,
+    begins: Polyline,
+    ends: &[P],
+) -> (Polyline, Option<Polyline>, usize) {
+    let turned = |mut line: Polyline| {
+        line.reverse();
+        line
+    };
+    // The underlay, from the start to the end; back along the center too,
+    // if the top stitches go on from the start.
+    let mut under: Polyline = Vec::new();
+    if p.underlay != 0 {
+        for part in parts {
+            match part {
+                Part::Hidden(run) => under = joined(under, run.clone(), p),
+                Part::Shown { underlay, center, .. } => {
+                    under = joined(under, underlay.clone(), p);
+                    if !at_end {
+                        under = joined(under, center.clone(), p);
+                    }
+                }
+            }
+        }
+        if !at_end {
+            for part in parts.iter().rev() {
+                let (Part::Hidden(run) | Part::Shown { center: run, .. }) = part;
+                under = joined(under, turned(run.clone()), p);
+            }
+        }
+    }
+    if !under.is_empty() {
+        under = joined(begins.clone(), under, p);
+    }
+    let bare = under.is_empty();
+    let top = |laps: &Laps| -> Polyline {
+        let mut out: Polyline = if bare { begins.clone() } else { Vec::new() };
+        let last = parts.len() - 1;
+        let mut sew = |k: usize| {
+            let stitches = match &parts[k] {
+                Part::Hidden(run) if at_end => turned(run.clone()),
+                Part::Hidden(run) => run.clone(),
+                Part::Shown { top, rails, .. } => {
+                    let own = [laps[0].filter(|_| k == 0), laps[1].filter(|_| k == last)];
+                    finish_top(top.clone().lapped(rails, p, &own), p, at_end)
+                }
+            };
+            out = joined(std::mem::take(&mut out), stitches, p);
+        };
+        if at_end { (0..=last).rev().for_each(&mut sew) } else { (0..=last).for_each(&mut sew) }
+        if ends.is_empty() { out } else { joined(out, ends.to_vec(), p) }
+    };
+    let plain_top = top(&NO_LAPS);
+    let sewn_on_top = plain_top.len();
+    let lapped = (*laps != NO_LAPS).then(|| joined(under.clone(), top(laps), p));
+    let plain = joined(under, plain_top, p);
+    let under = plain.len() - sewn_on_top;
+    (plain, lapped, under)
+}
+
+/// The satin round closed line `ring` (its first point not repeated), as
+/// [`rails_from_centerline_at`] and [`column`] sew it, but a run along the
+/// line itself wherever `hidden` says that of the line. One path, which
+/// begins where it would were none of it hidden, and there's none if it's
+/// all hidden.
+///
+/// Unlike [`column_under`], it asks of the line, not of the middle of the
+/// column: that's off the line where the column is, and where the line
+/// turns into a notch narrower than the column, which its rails go past.
+/// What shows is a column of its own, made without what's hidden, so that
+/// a notch there bends none of its stitches.
+pub fn ring_under(ring: &[P], width: f64, position: f64, p: &SatinParams, hidden: impl Fn(P) -> bool) -> Polyline {
+    let whole = || column(&rails_from_centerline_at(ring, true, width, position), p);
+    if ring.len() < 3 {
+        return whole();
+    }
+    let mut line = ring.to_vec();
+    line.push(ring[0]);
+    // (A column of no width: its center is the line.)
+    let line = Rails { a: line.clone(), b: line, closed: true, sync: Vec::new() };
+    let stretches = hidden_stretches(&line, |q, _| hidden(q));
+    let Some(al) = Along::new(&line).filter(|_| !stretches.is_empty()) else {
+        return whole();
+    };
+    if wholly_hidden(&line, &stretches) {
+        return Vec::new();
+    }
+    let total = al.total();
+    let cut = |s0: f64, s1: f64| -> Polyline { part_of(&line, &al, s0, s1).a };
+    // (An open line's position is by its left, a closed one's by its inside.)
+    let inside_left = left_is_inside(ring);
+    let position = if inside_left { position } else { 1.0 - position };
+    let deepest = deepest_in(&crate::geom::resample_keep_corners(&line.a, 5.0), !inside_left, width);
+    let column_of = |line: &[P]| offset_rails(line, false, width, position, SatinBrush::Round, 0.0, (!inside_left, deepest));
+    let mut at_end = false;
+    let mut show = |rails: Rails| {
+        let center = pairs(&rails, 3.0).into_iter().map(|(a, b)| a.lerp(b, 0.5)).collect::<Polyline>();
+        let center = crate::geom::stitch_along(&center, HIDDEN_RUN, crate::stitch::stroke::RUN_TOLERANCE);
+        let (underlay, ends, top) = underlay_and_top(&rails, p);
+        at_end = ends;
+        Part::Shown { underlay, center, top, rails }
+    };
+    let (first, last) = (stretches[0].0, stretches[stretches.len() - 1].1);
+    // What shows either side of the line's start is one column, cut there.
+    let (mut head, mut tail) = (None, None);
+    match (first > AT_END, total - last > AT_END) {
+        (true, true) => {
+            let mut round = cut(last, total);
+            round.extend(cut(0.0, first).into_iter().skip(1));
+            let rails = column_of(&round);
+            if let Some(al) = Along::new(&rails) {
+                let at = al.total() * (total - last) / (total - last + first);
+                tail = Some(part_of(&rails, &al, 0.0, at));
+                head = Some(part_of(&rails, &al, at, al.total()));
+            }
+        }
+        (true, false) => head = Some(column_of(&cut(0.0, first))),
+        (false, true) => tail = Some(column_of(&cut(last, total))),
+        (false, false) => {}
+    }
+    let mut parts: Vec<Part> = head.map(&mut show).into_iter().collect();
+    for (k, &(f, t)) in stretches.iter().enumerate() {
+        if k > 0 {
+            parts.push(show(column_of(&cut(stretches[k - 1].1, f))));
+        }
+        let run = crate::geom::stitch_along(&cut(f, t), HIDDEN_RUN, crate::stitch::stroke::RUN_TOLERANCE);
+        parts.push(Part::Hidden(run));
+    }
+    parts.extend(tail.map(&mut show));
+    sew_parts(&parts, at_end, p, &NO_LAPS, Vec::new(), &[]).0
+}
+
 /// [`column_marked`] for a column that's under something sewn later along
 /// `hidden` (see [`hidden_stretches`]): a run along its center there, in
 /// place of its underlay and top stitches, the thread going on from the
@@ -1489,10 +1635,6 @@ pub fn column_under(
             .collect();
         crate::geom::stitch_along(&line, HIDDEN_RUN, crate::stitch::stroke::RUN_TOLERANCE)
     };
-    let turned = |mut line: Polyline| {
-        line.reverse();
-        line
-    };
     if wholly_hidden(r, hidden) {
         if meets == [false; 2] {
             return (Vec::new(), None, 0);
@@ -1504,10 +1646,6 @@ pub fn column_under(
             run = joined(run, center(0.0, total), p);
         }
         return (joined(run, last_stitch(&whole), p), None, 0);
-    }
-    enum Part {
-        Hidden(Polyline),
-        Shown { underlay: Polyline, center: Polyline, top: Top, rails: Rails },
     }
     let mut parts: Vec<Part> = Vec::new();
     let mut at_end = false;
@@ -1528,63 +1666,15 @@ pub fn column_under(
         upto = t;
     }
     show(&mut parts, upto, total);
-    // The underlay, from the start to the end; back along the center too,
-    // if the top stitches go on from the start.
-    let mut under: Polyline = Vec::new();
-    if p.underlay != 0 {
-        for part in &parts {
-            match part {
-                Part::Hidden(run) => under = joined(under, run.clone(), p),
-                Part::Shown { underlay, center, .. } => {
-                    under = joined(under, underlay.clone(), p);
-                    if !at_end {
-                        under = joined(under, center.clone(), p);
-                    }
-                }
-            }
-        }
-        if !at_end {
-            for part in parts.iter().rev() {
-                let (Part::Hidden(run) | Part::Shown { center: run, .. }) = part;
-                under = joined(under, turned(run.clone()), p);
-            }
-        }
-    }
     // (Where another column meets a hidden end: see `meets`.)
     let shown = |s: f64| !hidden.iter().any(|&(f, t)| f <= s + AT_END && s <= t + AT_END);
     let joins = [meets[0] && !r.closed && !shown(0.0), meets[1] && !r.closed && !shown(total)];
     let whole = if joins == [false; 2] { Vec::new() } else { column(r, p) };
     let begins: Polyline = whole.first().copied().filter(|_| joins[0]).into_iter().collect();
     let ends = if joins[usize::from(!at_end)] { last_stitch(&whole) } else { Vec::new() };
-    if !under.is_empty() {
-        under = joined(begins.clone(), under, p);
-    }
-    let bare = under.is_empty();
-    let top = |laps: &Laps| -> Polyline {
-        let mut out: Polyline = if bare { begins.clone() } else { Vec::new() };
-        let last = parts.len() - 1;
-        let mut sew = |k: usize| {
-            let stitches = match &parts[k] {
-                Part::Hidden(run) if at_end => turned(run.clone()),
-                Part::Hidden(run) => run.clone(),
-                Part::Shown { top, rails, .. } => {
-                    let own = [laps[0].filter(|_| k == 0), laps[1].filter(|_| k == last)];
-                    finish_top(top.clone().lapped(rails, p, &own), p, at_end)
-                }
-            };
-            out = joined(std::mem::take(&mut out), stitches, p);
-        };
-        if at_end { (0..=last).rev().for_each(&mut sew) } else { (0..=last).for_each(&mut sew) }
-        if ends.is_empty() { out } else { joined(out, ends.clone(), p) }
-    };
     // (Laps run on past an end only where the satin gets that far.)
     let laps: Laps = [laps[0].filter(|_| shown(0.0)), laps[1].filter(|_| shown(total))];
-    let plain_top = top(&NO_LAPS);
-    let sewn_on_top = plain_top.len();
-    let lapped = (laps != NO_LAPS).then(|| joined(under.clone(), top(&laps), p));
-    let plain = joined(under, plain_top, p);
-    let under = plain.len() - sewn_on_top;
-    (plain, lapped, under)
+    sew_parts(&parts, at_end, p, &laps, begins, &ends)
 }
 
 /// Run a column's top stitches on past its ends where `laps` says: after
@@ -1619,7 +1709,7 @@ fn lap_rows(top: &mut Polyline, r: &Rails, p: &SatinParams, laps: &Laps) {
 /// a satin a few millimetres wide the setting's pull is less than this; on
 /// a hairline, a serif or a script letter's thin stroke half a millimetre
 /// across, the full pull would sew it nearly twice its width.
-pub(crate) const PULL_SHARE: f64 = 0.1;
+const PULL_SHARE: f64 = 0.1;
 
 /// A stitch from `a` to `b` lengthened by `pull` at each end, but by no
 /// more than [`PULL_SHARE`] of its length.
@@ -2174,6 +2264,64 @@ pub(crate) fn brush_rails(
     brush: SatinBrush,
     turn: f64,
 ) -> Rails {
+    let mut hold = (false, f64::INFINITY);
+    if closed && line.len() > 2 {
+        let mut c = line.to_vec();
+        c.push(c[0]);
+        let c = crate::geom::resample_keep_corners(&c, 5.0);
+        if c.len() > 1 {
+            let flip = !left_is_inside(&c);
+            hold = (flip, deepest_in(&c, flip, width));
+        }
+    }
+    offset_rails(line, closed, width, position, brush, turn, hold)
+}
+
+/// The way line `c` goes at its point `i`.
+fn way_at(c: &[P], closed: bool, i: usize) -> P {
+    let n = c.len();
+    let prev = if i > 0 {
+        c[i] - c[i - 1]
+    } else if closed && n > 2 {
+        c[0] - c[n - 2]
+    } else {
+        c[1] - c[0]
+    };
+    let next = if i + 1 < n {
+        c[i + 1] - c[i]
+    } else if closed && n > 2 {
+        c[1] - c[0]
+    } else {
+        c[n - 1] - c[n - 2]
+    };
+    let (tp, tn) = (prev.norm(), next.norm());
+    let avg = (tp + tn).norm();
+    if avg.len() < 1e-9 { tn } else { avg }
+}
+
+/// How far into closed line `c` (its first point again at the end) a column
+/// `width` wide goes: one wider than the shape is deep no further than just
+/// short of its middle (see [`inradius`]), so that its inside rail comes to
+/// a small ring there and its stitches meet in the middle, as they do when
+/// it is only just narrow enough. `flip`: its inside is on its right.
+fn deepest_in(c: &[P], flip: bool, width: f64) -> f64 {
+    let inward = if flip { 1.0 } else { -1.0 };
+    inradius(c, |i| way_at(c, true, i).perp() * inward, width)
+        .map_or(f64::INFINITY, |r| (r - 1.0).max(r * 0.9))
+}
+
+/// [`brush_rails`], given which way is into the shape (whether that's on the
+/// line's right) and how far in either rail may go (see [`deepest_in`]): of
+/// the closed line it is, or is part of.
+fn offset_rails(
+    line: &[P],
+    closed: bool,
+    width: f64,
+    position: f64,
+    brush: SatinBrush,
+    turn: f64,
+    (right, deepest): (bool, f64),
+) -> Rails {
     let mut base: Polyline = line.to_vec();
     let closed = closed && base.len() > 2;
     if closed {
@@ -2197,41 +2345,13 @@ pub(crate) fn brush_rails(
         0.0
     };
     let mut distance = 0.0;
-    let flip = closed && !left_is_inside(&c);
-    let tangent = |i: usize| -> P {
-        let prev = if i > 0 {
-            c[i] - c[i - 1]
-        } else if closed && n > 2 {
-            c[0] - c[n - 2]
-        } else {
-            c[1] - c[0]
-        };
-        let next = if i + 1 < n {
-            c[i + 1] - c[i]
-        } else if closed && n > 2 {
-            c[1] - c[0]
-        } else {
-            c[n - 1] - c[n - 2]
-        };
-        let (tp, tn) = (prev.norm(), next.norm());
-        let avg = (tp + tn).norm();
-        if avg.len() < 1e-9 { tn } else { avg }
-    };
+    let flip = closed && right;
+    let tangent = |i: usize| way_at(&c, closed, i);
     let mut a: Polyline = Vec::with_capacity(n);
     let mut b: Polyline = Vec::with_capacity(n);
     let mut widest: f64 = 0.0;
-    // Round a closed line, the way in: -perp, or perp where it runs the
-    // other way round. A column wider than the shape is deep goes no
-    // further in than just short of its middle (see [`inradius`]), so that
-    // its inside rail comes to a small ring there and its stitches meet in
-    // the middle, as they do when it is only just narrow enough.
-    let inward = if flip { 1.0 } else { -1.0 };
-    let deepest = if closed {
-        inradius(&c, |i| tangent(i).perp() * inward, width)
-            .map_or(f64::INFINITY, |r| (r - 1.0).max(r * 0.9))
-    } else {
-        f64::INFINITY
-    };
+    // The way in: -perp, or perp where that's on the right.
+    let inward = if right { 1.0 } else { -1.0 };
     for i in 0..n {
         let t = tangent(i);
         if length > 0.0 && i > 0 {
