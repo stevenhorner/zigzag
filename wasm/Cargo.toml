@@ -1,6 +1,7 @@
 # ZigZag's machine-file engine as WebAssembly, for web pages and other
 # JavaScript projects: read, check, fix and convert embroidery machine files
-# (PES, PEC, DST, EXP, JEF, VP3, ZHS, CSE in; PES, PEC, DST, EXP, JEF, VP3 out).
+# (PES, PEC, DST, EXP, JEF, VP3, ZHS, BE, OFM, CSE in; PES, PEC, DST, EXP, JEF,
+# VP3 out).
 # Built by build.sh into pkg/ as an npm package; see README.md.
 [package]
 name = "zigzag-wasm"

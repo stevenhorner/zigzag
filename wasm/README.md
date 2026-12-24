@@ -6,7 +6,7 @@ itself uses, compiled to WebAssembly: about 380 KB, or 127 KB brotli. Files
 never leave the machine it runs on.
 
 - **Reads and writes** PES, PEC, DST, EXP, JEF and VP3
-- **Reads** Zeng Hsing ZHS (HSING12)
+- **Reads** Zeng Hsing ZHS (HSING12), Embrilliance BE and Melco OFM
 - **Checks** a file the way ZigZag's [file checker](https://zigzag.diy/tools/file-checker/)
   does, and makes the fixes that are safe to make in stitches alone
 

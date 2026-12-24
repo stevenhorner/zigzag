@@ -221,9 +221,13 @@ fn kind_of(bytes: &[u8], named: &str) -> Result<&'static str, String> {
     if head.starts_with(b"BRITONLEAPBE") {
         return Ok("be");
     }
+    // (Other programs' files start as an OFM does: the design is looked for.)
+    if zigzag::formats::read::is_ofm(bytes) {
+        return Ok("ofm");
+    }
     if let Some(f) = zigzag::formats::READABLE_FORMATS
         .iter()
-        .find(|f| **f == named && !matches!(named.as_str(), "pes" | "vp3" | "zhs" | "be"))
+        .find(|f| **f == named && !matches!(named.as_str(), "pes" | "vp3" | "zhs" | "be" | "ofm"))
     {
         // (Formats without a signature: the reader checks them.)
         return Ok(f);
@@ -854,6 +858,8 @@ mod tests {
         assert!(kind_of(b"not a zhs", "zhs").is_err());
         assert_eq!(kind_of(b"BRITONLEAPBE015BE\0...", "bin").unwrap(), "be");
         assert!(kind_of(b"not a be", "be").is_err());
+        assert!(kind_of(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1 a .doc", "ofm").is_err());
+        assert!(kind_of(b"not an ofm", "ofm").is_err());
         assert!(kind_of(b"MZ\x90\x00", "exe").is_err());
         assert!(kind_of(b"MZ\x90\x00", "svg").is_err());
         assert!(kind_of(b"not a pes", "pes").is_err());

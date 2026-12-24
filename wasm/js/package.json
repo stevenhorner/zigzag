@@ -1,7 +1,7 @@
 {
   "name": "zigzag-embroidery",
   "version": "0.0.0",
-  "description": "Read, check, fix and convert embroidery machine files (PES, DST, JEF, EXP, VP3, PEC, and read-only ZHS) in the browser or Node, with ZigZag's engine as WebAssembly",
+  "description": "Read, check, fix and convert embroidery machine files (PES, DST, JEF, EXP, VP3, PEC, and read-only ZHS, BE and OFM) in the browser or Node, with ZigZag's engine as WebAssembly",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./index.js",

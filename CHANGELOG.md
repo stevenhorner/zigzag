@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Melco Design Shop .ofm files open**, with their stitches, jumps and
+  thread colors, as other stitch files do. Shapes and lettering in them
+  aren't editable as objects, and ZigZag doesn't write OFM.
 - **Hoops are drawn in their real shape.** A hoop can be a plain rectangle,
   a rectangle with rounded corners (HoopMaster's Mighty Hoops, from their
   frame maps) or a circle (the Mighty Hoop 4.375″ round, now in the menu, and

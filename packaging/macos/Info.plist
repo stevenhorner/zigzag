@@ -133,6 +133,18 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
+			<string>Melco Design Shop embroidery</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>dev.zigzag.ofm</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
 			<string>Coloreel CSE embroidery</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -308,6 +320,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>be</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>dev.zigzag.ofm</string>
+			<key>UTTypeDescription</key>
+			<string>Melco Design Shop embroidery</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>ofm</string>
 				</array>
 			</dict>
 		</dict>

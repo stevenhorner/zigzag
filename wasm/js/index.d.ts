@@ -1,4 +1,4 @@
-/** A machine format: "pes", "pec", "dst", "exp", "jef", "vp3" or "zhs" (read only). */
+/** A machine format: "pes", "pec", "dst", "exp", "jef", "vp3", or (read only) "zhs", "be" or "ofm". */
 export type Format = string;
 
 /** Load the engine: by default zigzag.wasm beside index.js. */
