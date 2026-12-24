@@ -6794,8 +6794,8 @@ msgid "Trim under overlaps"
 msgstr "Przytnij pod nakładaniem"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "Tam, gdzie późniejszy kształt jest haftowany na tym elemencie, przycina jego kontur, by tkanina i pokrycie kończyły się pod tym kształtem. Wymaga włączenia Usuń nakładanie w panelu Dokument. Wyłączone: haftuje go pod spodem w całości."
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "Kształty haftowane przed tym są przycinane tam, gdzie ten je zakrywa: kontur aplikacji jest cofany, a satyna przechodzi pod spodem ściegiem prostym. Wyłączone: nic pod spodem nie jest przycinane ani zamieniane na ścieg prosty. Wymaga też włączenia Usuń nakładanie w panelu Dokument."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

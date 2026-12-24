@@ -6713,8 +6713,8 @@ msgid "Trim under overlaps"
 msgstr "ओवरलैप के नीचे काटें"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "जहाँ बाद की कोई आकृति इस टुकड़े के ऊपर सिली जाती है, वहाँ इसकी आउटलाइन को पीछे काटता है, ताकि कपड़ा और कवर उस आकृति के नीचे ख़त्म हों। इसके लिए डॉक्यूमेंट पैनल में “ओवरलैप हटाएँ” चालू होना चाहिए। बंद: इसे नीचे पूरा सिलता है।"
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "इससे पहले सिली गई आकृतियाँ वहाँ काटी जाती हैं जहाँ यह उन्हें ढकती है: एप्लिक की आउटलाइन पीछे काटी जाती है, और साटन इसके नीचे रनिंग सिलाई बनकर जाता है। बंद: इसके नीचे कुछ भी काटा या रनिंग सिलाई में बदला नहीं जाता। इसके लिए डॉक्यूमेंट पैनल में “ओवरलैप हटाएँ” भी चालू होना चाहिए।"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

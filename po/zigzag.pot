@@ -6710,7 +6710,7 @@ msgid "Trim under overlaps"
 msgstr ""
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
 msgstr ""
 
 #: src/studio/dock.rs

@@ -705,9 +705,10 @@ pub struct Params {
     /// An appliqué's placement line is sewn twice, there and back, to
     /// show up better. `place2=1` in an id.
     pub applique_place_twice: Option<bool>,
-    /// A whole appliqué is trimmed where later shapes are sewn over it
-    /// (with [`crate::design::PlanOptions::remove_overlaps`]): `None`, it
-    /// is; `Some(false)`, it's sewn whole under them. `trimapp=0` in an id.
+    /// Shapes sewn before this appliqué are trimmed where it covers them
+    /// (with [`crate::design::PlanOptions::remove_overlaps`]): `None`, they
+    /// are; `Some(false)`, they're sewn whole under it. It says nothing of
+    /// how this one is trimmed. `trimapp=0` in an id.
     pub applique_trim: Option<bool>,
     /// The cut, stop or join said of this object was set by an agent,
     /// not by hand: the lists show it as they show what ZigZag decides

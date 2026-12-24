@@ -7511,7 +7511,7 @@ impl Studio {
                             let mut on = pr.applique_trim != Some(false);
                             let many = mixed.has(Setting::AppliqueTrim);
                             if theme::check_of(ui, &mut on, tr("Trim under overlaps"), many)
-                                .on_hover_text(tr("Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."))
+                                .on_hover_text(tr("Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."))
                                 .changed()
                             {
                                 mixed.set(Setting::AppliqueTrim, true);

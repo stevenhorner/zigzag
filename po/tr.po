@@ -6713,8 +6713,8 @@ msgid "Trim under overlaps"
 msgstr "Örtüşme altında kırp"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "Sonraki bir şekil bu parçanın üzerine dikildiğinde, kumaşı ve kaplaması o şeklin altında bitsin diye anahattını geri keser. Belge panelinde Örtüşmeleri kaldır açık olmalıdır. Kapalı: altta bütün olarak diker."
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "Bundan önce dikilen şekiller, bu şeklin onları örttüğü yerde kırpılır: aplikenin anahattı geri kesilir, saten ise altından düz dikişle geçer. Kapalı: altındaki hiçbir şey kırpılmaz veya düz dikişe çevrilmez. Belge panelinde Örtüşmeleri kaldır da açık olmalıdır."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

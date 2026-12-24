@@ -6632,8 +6632,8 @@ msgid "Trim under overlaps"
 msgstr "修剪重叠下方"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "后绣的形状盖住此贴布时，将其轮廓向内裁切，使布料和覆盖针迹在该形状下方收边。需要在“文稿”面板中打开“去除重叠”。关闭：在下方完整绣出。"
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "先于此形状绣制的形状，在被它盖住的地方会被修剪：贴布绣的轮廓向内裁切，缎纹则以平针从下方穿过。关闭：下方的内容既不裁切，也不改为平针。还需要在“文稿”面板中打开“去除重叠”。"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

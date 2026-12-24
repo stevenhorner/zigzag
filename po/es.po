@@ -6713,8 +6713,8 @@ msgid "Trim under overlaps"
 msgstr "Recortar bajo superposiciones"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "Donde se borda una forma posterior sobre esta pieza, recorta su contorno para que la tela y la cubierta terminen debajo de esa forma. Requiere Quitar superposiciones en el panel Documento. Desactivado: la borda entera por debajo."
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "Las formas bordadas antes que esta se recortan donde esta las cubre: si cubre un aplique, se recorta su contorno; si cubre un satén, este pasa por debajo como puntada recta. Desactivado: no se recorta ni se pasa a puntada recta nada de lo que hay debajo. También requiere Quitar superposiciones en el panel Documento."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

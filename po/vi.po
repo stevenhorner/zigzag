@@ -6632,8 +6632,8 @@ msgid "Trim under overlaps"
 msgstr "Cắt bớt dưới phần chồng"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "Ở chỗ một hình sau được thêu đè lên miếng này, thu đường viền của nó lại để vải và viền phủ kết thúc bên dưới hình đó. Cần bật Bỏ phần chồng trong bảng Tài liệu. Tắt: thêu nguyên cả miếng bên dưới."
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "Các hình thêu trước hình này được cắt bớt ở chỗ hình này che chúng: miếng đắp vải được thu đường viền lại, còn satin chạy bên dưới bằng mũi chạy. Tắt: không có gì bên dưới bị cắt bớt hay chuyển thành mũi chạy. Cũng cần bật Bỏ phần chồng trong bảng Tài liệu."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

@@ -6632,8 +6632,8 @@ msgid "Trim under overlaps"
 msgstr "重なりの下をカット"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "後の図形がこのピースの上に縫われる部分で輪郭を切り詰め、布とカバーがその図形の下で終わるようにします。「書類」パネルの「重なりを削除」がオンのときに働きます。オフ：下に隠れる部分もすべて縫います。"
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "この図形より先に縫われる図形を、この図形が覆う部分で切り詰めます。アップリケは輪郭を切り詰め、サテンは下をランニングステッチで通します。オフ：下にあるものは切り詰めず、ランニングステッチにもしません。「書類」パネルの「重なりを削除」もオンにする必要があります。"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

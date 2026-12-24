@@ -6713,8 +6713,8 @@ msgid "Trim under overlaps"
 msgstr "Rogner sous les chevauchements"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "Là où une forme suivante est brodée par-dessus cette pièce, réduit son contour pour que le tissu et le recouvrement s’arrêtent sous cette forme. Nécessite Supprimer les chevauchements dans le panneau Document. Désactivé : la brode entière en dessous."
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "Les formes brodées avant celle-ci sont réduites là où elle les recouvre : le contour d’un appliqué est rogné, un satin passe dessous en point droit. Désactivé : rien n’est rogné ni passé en point droit en dessous. Nécessite aussi Supprimer les chevauchements dans le panneau Document."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

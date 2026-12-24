@@ -6713,8 +6713,8 @@ msgid "Trim under overlaps"
 msgstr "Bijsnijden onder overlap"
 
 #: src/studio/dock.rs
-msgid "Where a later shape is sewn over this piece, cuts its outline back so its fabric and cover finish under that shape. Needs Remove overlaps in the Document panel. Off: sews it whole underneath."
-msgstr "Waar een latere vorm over dit stuk wordt geborduurd, wordt de omtrek ingekort zodat stof en dekking onder die vorm eindigen. Hiervoor moet Verwijder overlap in het paneel Document aanstaan. Uit: borduurt het er heel onder."
+msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
+msgstr "Vormen die vóór deze worden geborduurd, worden ingekort waar deze ze bedekt: van een applicatie wordt de omtrek ingekort, een satijnsteek loopt er als rechte steek onderdoor. Uit: niets eronder wordt ingekort of als rechte steek geborduurd. Hiervoor moet ook Verwijder overlap in het paneel Document aanstaan."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
