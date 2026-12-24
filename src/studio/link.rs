@@ -218,9 +218,12 @@ fn kind_of(bytes: &[u8], named: &str) -> Result<&'static str, String> {
     if head.starts_with(b"HSING12") {
         return Ok("zhs");
     }
+    if head.starts_with(b"BRITONLEAPBE") {
+        return Ok("be");
+    }
     if let Some(f) = zigzag::formats::READABLE_FORMATS
         .iter()
-        .find(|f| **f == named && !matches!(named.as_str(), "pes" | "vp3" | "zhs"))
+        .find(|f| **f == named && !matches!(named.as_str(), "pes" | "vp3" | "zhs" | "be"))
     {
         // (Formats without a signature: the reader checks them.)
         return Ok(f);
@@ -849,6 +852,8 @@ mod tests {
         assert!(kind_of(b"not a vp3", "vp3").is_err());
         assert_eq!(kind_of(b"HSING12...", "bin").unwrap(), "zhs");
         assert!(kind_of(b"not a zhs", "zhs").is_err());
+        assert_eq!(kind_of(b"BRITONLEAPBE015BE\0...", "bin").unwrap(), "be");
+        assert!(kind_of(b"not a be", "be").is_err());
         assert!(kind_of(b"MZ\x90\x00", "exe").is_err());
         assert!(kind_of(b"MZ\x90\x00", "svg").is_err());
         assert!(kind_of(b"not a pes", "pes").is_err());

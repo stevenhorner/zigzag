@@ -31,7 +31,7 @@ command-line tool.
 - **Checks before you sew:** design issues are shown on the canvas, with a
   stitch player that steps one stitch at a time, a density map and a worksheet.
   Export a test area to try part of a design first.
-- **Opens** PES, PEC, DST, EXP, JEF, VP3, ZHS and CSE files, and **exports** PES, PEC,
+- **Opens** PES, PEC, DST, EXP, JEF, VP3, ZHS, BE and CSE files, and **exports** PES, PEC,
   DST, EXP, JEF and VP3.
 - **Sends to machines:** a Brother Skitch (PP1) over Bluetooth, or a Brother or
   Baby Lock machine over Wi-Fi or its USB cable.

@@ -36,7 +36,7 @@ pub const MACHINE_FORMATS: [(&str, &str); 7] = [
 ];
 
 /// Machine files ZigZag can open.
-pub const READABLE_FORMATS: [&str; 8] = ["pes", "pec", "dst", "exp", "jef", "vp3", "zhs", "cse"];
+pub const READABLE_FORMATS: [&str; 9] = ["pes", "pec", "dst", "exp", "jef", "vp3", "zhs", "be", "cse"];
 
 /// The furthest a stitch coordinate may be from the origin, in units
 /// (0.1 mm: ±1 m — far past any hoop). Clamped here so the widest a

@@ -1,8 +1,9 @@
-//! Reading machine files (PES, PEC, DST, EXP, JEF, VP3, ZHS, and Coloreel's CSE:
+//! Reading machine files (PES, PEC, DST, EXP, JEF, VP3, ZHS, Embrilliance's BE, and Coloreel's CSE:
 //! see [`super::cse`]) into stitch blocks, and turning them into an editable
 //! SVG of manual-stitch paths.
 //! Decoding follows pyembroidery (MIT License, Copyright (c) 2018 Tatarize).
 
+mod be;
 mod inf;
 mod zhs;
 
@@ -26,7 +27,7 @@ pub struct StitchBlock {
     /// Whether the file or its companion gave this color.
     pub given: bool,
     /// The thread as the file names it, where it does (PES from version 5,
-    /// VP3, ZHS, EXP with an INF).
+    /// VP3, ZHS, BE, EXP with an INF).
     pub thread: Option<FileThread>,
     pub vp3: Option<Vp3Thread>,
     /// The appliqué step the file says this is (PES, PEC).
@@ -1062,12 +1063,13 @@ fn read_any(data: &[u8], ext: &str) -> Result<StitchFile> {
         "jef" => read_jef(data),
         "vp3" => read_vp3(data),
         "zhs" => zhs::read(data),
+        "be" => be::read(data),
         #[cfg(feature = "cse")]
         "cse" => super::cse::read_cse(data),
         #[cfg(not(feature = "cse"))]
-        "cse" => bail!("this build doesn't read .cse files (PES, PEC, DST, EXP, JEF, VP3 and ZHS are supported)"),
+        "cse" => bail!("this build doesn't read .cse files (PES, PEC, DST, EXP, JEF, VP3, ZHS and BE are supported)"),
         other => {
-            bail!("can't read .{other} files (PES, PEC, DST, EXP, JEF, VP3, ZHS and CSE are supported)")
+            bail!("can't read .{other} files (PES, PEC, DST, EXP, JEF, VP3, ZHS, BE and CSE are supported)")
         }
     }
 }

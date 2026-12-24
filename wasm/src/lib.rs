@@ -30,7 +30,7 @@ use zigzag::formats::repair::{Checked, check_design, design_of, stats};
 #[cfg(feature = "cse")]
 pub const READS: &[&str] = &zigzag::formats::READABLE_FORMATS;
 #[cfg(not(feature = "cse"))]
-pub const READS: &[&str] = &["pes", "pec", "dst", "exp", "jef", "vp3", "zhs"];
+pub const READS: &[&str] = &["pes", "pec", "dst", "exp", "jef", "vp3", "zhs", "be"];
 pub const WRITES: &[&str] = &["pes", "pec", "dst", "exp", "jef", "vp3"];
 
 struct Entry {

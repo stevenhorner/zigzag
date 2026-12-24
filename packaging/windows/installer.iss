@@ -154,6 +154,7 @@ Root: HKA; Subkey: "Software\Classes\Applications\ZigZag.exe\SupportedTypes"; Va
 Root: HKA; Subkey: "Software\Classes\Applications\ZigZag.exe\SupportedTypes"; ValueType: string; ValueName: ".jef"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\ZigZag.exe\SupportedTypes"; ValueType: string; ValueName: ".vp3"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\ZigZag.exe\SupportedTypes"; ValueType: string; ValueName: ".zhs"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\ZigZag.exe\SupportedTypes"; ValueType: string; ValueName: ".be"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\ZigZag.exe\SupportedTypes"; ValueType: string; ValueName: ".cse"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\ZigZag.exe\SupportedTypes"; ValueType: string; ValueName: ".bx"; ValueData: ""
 

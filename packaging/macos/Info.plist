@@ -121,6 +121,18 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
+			<string>Embrilliance working file</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>dev.zigzag.be</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
 			<string>Coloreel CSE embroidery</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -279,6 +291,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>zhs</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>dev.zigzag.be</string>
+			<key>UTTypeDescription</key>
+			<string>Embrilliance working file</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>be</string>
 				</array>
 			</dict>
 		</dict>

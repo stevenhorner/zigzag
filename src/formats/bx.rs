@@ -194,7 +194,7 @@ fn find(d: &[u8], what: &[u8], from: usize) -> Option<usize> {
 /// Decode a NUL-terminated BX text field: UTF-8 when valid, otherwise
 /// Windows-1252 (the encoding used by many legacy BX fonts for accented keys
 /// and copyright notices).
-fn decode_text(raw: &[u8]) -> String {
+pub(super) fn decode_text(raw: &[u8]) -> String {
     // (No control character is kept: a font's name is written into the
     // design's file, where one can't be read back.)
     if let Ok(s) = std::str::from_utf8(raw) {
