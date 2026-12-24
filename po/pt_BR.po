@@ -544,6 +544,10 @@ msgid "Add Appliqué Around…"
 msgstr "Adicionar aplicação ao redor…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "Aparar sob sobreposições"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Separar aplicação"
 
@@ -6707,14 +6711,6 @@ msgstr "Linha de posicionamento dupla"
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Borda a linha de posicionamento de ida e volta, para ficar mais fácil de ver."
-
-#: src/studio/dock.rs
-msgid "Trim under overlaps"
-msgstr "Aparar sob sobreposições"
-
-#: src/studio/dock.rs
-msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
-msgstr "As formas bordadas antes desta são aparadas onde esta as cobre: o contorno de uma aplicação é recuado, e um cetim passa por baixo em ponto corrido. Desativado: nada embaixo dela é aparado nem passado a ponto corrido. Também requer Remover sobreposições no painel Documento."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

@@ -542,6 +542,10 @@ msgid "Add Appliqué Around…"
 msgstr "Applikation herum hinzufügen…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "Unter Überlappungen kürzen"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Applikation zerlegen"
 
@@ -6705,14 +6709,6 @@ msgstr "Platzierungslinie doppelt"
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Stickt die Platzierungslinie hin und zurück, damit sie besser zu sehen ist."
-
-#: src/studio/dock.rs
-msgid "Trim under overlaps"
-msgstr "Unter Überlappungen kürzen"
-
-#: src/studio/dock.rs
-msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
-msgstr "Vorher gestickte Formen werden dort gekürzt, wo diese Form sie verdeckt: Eine Applikation wird zurückgeschnitten, ein Satinstich läuft als Geradstich darunter weiter. Aus: Nichts darunter wird gekürzt oder als Geradstich gestickt. Dafür muss auch „Überlappungen entfernen“ im Bedienfeld „Dokument“ an sein."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

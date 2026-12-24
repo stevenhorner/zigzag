@@ -4294,7 +4294,6 @@ pub(crate) enum Setting {
     AppliqueCover,
     AppliqueMaterial,
     AppliquePlaceTwice,
-    AppliqueTrim,
     Motif,
     Tile,
     Layout,
@@ -4306,7 +4305,7 @@ pub(crate) enum Setting {
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 58] = [
+    pub(crate) const ALL: [Setting; 57] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
@@ -4356,7 +4355,6 @@ impl Setting {
         Setting::AppliqueCover,
         Setting::AppliqueMaterial,
         Setting::AppliquePlaceTwice,
-        Setting::AppliqueTrim,
         Setting::Motif,
         Setting::Tile,
         Setting::Layout,
@@ -4535,10 +4533,6 @@ impl Setting {
                     && p.applique_place_twice.unwrap_or(false)
                         != q.applique_place_twice.unwrap_or(false)
             }
-            Setting::AppliqueTrim => {
-                kind == Kind::Applique
-                    && p.applique_trim.unwrap_or(true) != q.applique_trim.unwrap_or(true)
-            }
             Setting::CornerStyle => {
                 kind == Kind::Satin
                     && both(&satin_on_its_line)
@@ -4709,8 +4703,7 @@ pub(crate) fn share_changes_with(
         feather_position: FeatherPosition,
         contrast: Contrast, dark: Sews, no_background: Background, tolerance: Tolerance,
         applique_tack: AppliqueTack, applique_cover: AppliqueCover,
-        applique_material: AppliqueMaterial, applique_place_twice: AppliquePlaceTwice,
-        applique_trim: AppliqueTrim
+        applique_material: AppliqueMaterial, applique_place_twice: AppliquePlaceTwice
     );
     // (Made a spiral or rings, each goes round what it did.)
     if now.spiral != was.spiral || set == Some(Setting::Spiral) {
@@ -4805,6 +4798,9 @@ pub(crate) fn reset_settings(shape: &mut Shape) {
         stop: own.stop,
         keep: own.keep,
         step: own.step,
+        applique_group: own.applique_group,
+        // (Said by all the steps of one appliqué, or none.)
+        applique_trim: own.applique_trim.filter(|_| own.step.is_some()),
         ..Params::default()
     };
 }

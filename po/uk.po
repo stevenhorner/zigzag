@@ -550,6 +550,10 @@ msgid "Add Appliqué Around…"
 msgstr "Додати аплікацію навколо…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "Обрізати під перекриттям"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Розділити аплікацію"
 
@@ -7033,14 +7037,6 @@ msgstr "Лінія розміщення двічі"
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Вишиває лінію розміщення туди й назад, щоб її було краще видно."
-
-#: src/studio/dock.rs
-msgid "Trim under overlaps"
-msgstr "Обрізати під перекриттям"
-
-#: src/studio/dock.rs
-msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
-msgstr "Фігури, вишиті перед цією, підрізаються там, де ця їх закриває: контур аплікації підрізається, а сатин проходить під низом строчкою. Вимкнено: ніщо під нею не підрізається й не замінюється строчкою. Також потрібно ввімкнути «Видалити перекриття» на панелі «Документ»."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

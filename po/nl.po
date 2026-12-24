@@ -544,6 +544,10 @@ msgid "Add Appliqué Around…"
 msgstr "Applicatie eromheen toevoegen…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "Bijsnijden onder overlap"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Applicatie opsplitsen"
 
@@ -6707,14 +6711,6 @@ msgstr "Plaatsingslijn twee keer"
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Borduurt de plaatsingslijn heen en terug, zodat je hem beter ziet."
-
-#: src/studio/dock.rs
-msgid "Trim under overlaps"
-msgstr "Bijsnijden onder overlap"
-
-#: src/studio/dock.rs
-msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
-msgstr "Vormen die vóór deze worden geborduurd, worden ingekort waar deze ze bedekt: van een applicatie wordt de omtrek ingekort, een satijnsteek loopt er als rechte steek onderdoor. Uit: niets eronder wordt ingekort of als rechte steek geborduurd. Hiervoor moet ook Verwijder overlap in het paneel Document aanstaan."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

@@ -7506,17 +7506,6 @@ impl Studio {
                                 mixed.set(Setting::AppliquePlaceTwice, true);
                                 pr.applique_place_twice = on.then_some(true);
                             }
-                            // (Kept as on, not unset: it may be in a group
-                            // that says off.)
-                            let mut on = pr.applique_trim != Some(false);
-                            let many = mixed.has(Setting::AppliqueTrim);
-                            if theme::check_of(ui, &mut on, tr("Trim under overlaps"), many)
-                                .on_hover_text(tr("Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."))
-                                .changed()
-                            {
-                                mixed.set(Setting::AppliqueTrim, true);
-                                pr.applique_trim = Some(on);
-                            }
                         });
                     });
                 }

@@ -544,6 +544,10 @@ msgid "Add Appliqué Around…"
 msgstr "주위에 아플리케 추가…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "겹침 아래 자르기"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "아플리케 분리"
 
@@ -6626,14 +6630,6 @@ msgstr "배치선 두 번"
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "배치선을 왕복으로 박아 더 잘 보이게 합니다."
-
-#: src/studio/dock.rs
-msgid "Trim under overlaps"
-msgstr "겹침 아래 자르기"
-
-#: src/studio/dock.rs
-msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
-msgstr "이 도형보다 먼저 수놓이는 도형을 이 도형이 덮는 곳에서 줄입니다. 아플리케는 윤곽선을 줄이고, 새틴은 아래에서 러닝 스티치로 지나갑니다. 끄면 아래에 있는 것을 줄이거나 러닝 스티치로 바꾸지 않습니다. 문서 패널의 겹침 제거도 켜져 있어야 합니다."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

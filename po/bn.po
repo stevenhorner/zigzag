@@ -544,6 +544,10 @@ msgid "Add Appliqué Around…"
 msgstr "চারপাশে অ্যাপ্লিক যোগ করুন…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "ওভারল্যাপের নিচে ছাঁটুন"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "অ্যাপ্লিক ভাঙুন"
 
@@ -6707,14 +6711,6 @@ msgstr "প্লেসমেন্ট লাইন দুবার"
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "প্লেসমেন্ট লাইন আসা-যাওয়া করে সেলাই করে, যাতে সহজে দেখা যায়।"
-
-#: src/studio/dock.rs
-msgid "Trim under overlaps"
-msgstr "ওভারল্যাপের নিচে ছাঁটুন"
-
-#: src/studio/dock.rs
-msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
-msgstr "এই আকৃতির আগে সেলাই হওয়া আকৃতিগুলো, এটি যেখানে সেগুলোকে ঢাকে, সেখানে ছাঁটা হয়: অ্যাপ্লিকে ঢাকলে আউটলাইন ছেঁটে দেওয়া হয়, সাটিন ঢাকলে তা নিচে রানিং সেলাই হয়ে যায়। বন্ধ: এর নিচের কিছুই ছাঁটা বা রানিং সেলাই করা হয় না। ডকুমেন্ট প্যানেলে “ওভারল্যাপ বাদ দিন”-ও চালু থাকতে হবে।"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

@@ -710,6 +710,11 @@ pub struct Params {
     /// are; `Some(false)`, they're sewn whole under it. It says nothing of
     /// how this one is trimmed. `trimapp=0` in an id.
     pub applique_trim: Option<bool>,
+    /// Which appliqué this is a step of, once it's broken apart (see
+    /// [`Params::step`]): a number its steps share, and no other
+    /// appliqué's in the document do. A whole appliqué has none.
+    /// `appgrp=N` in an id.
+    pub applique_group: Option<u32>,
     /// The cut, stop or join said of this object was set by an agent,
     /// not by hand: the lists show it as they show what ZigZag decides
     /// (an agent's choices are automatic ones, made for the person).
@@ -1072,6 +1077,7 @@ impl Params {
             applique_material,
             applique_place_twice,
             applique_trim,
+            applique_group,
             agent_set,
             letters,
             trim_before,
@@ -1179,6 +1185,7 @@ impl Params {
         applique_material.hash(h);
         applique_place_twice.hash(h);
         applique_trim.hash(h);
+        applique_group.hash(h);
         agent_set.hash(h);
         letters.hash(h);
         trim_before.hash(h);
@@ -1841,6 +1848,7 @@ impl Params {
             join: child.join.or(self.join),
             // (An object's own: which step of its appliqué it is.)
             step: child.step,
+            applique_group: child.applique_group,
             applique_tack: child.applique_tack.or(self.applique_tack),
             applique_cover: child.applique_cover.or(self.applique_cover),
             applique_material: child.applique_material.or(self.applique_material),
@@ -2074,6 +2082,7 @@ impl Params {
             "material" => self.applique_material = flag.filter(|&on| on),
             "place2" => self.applique_place_twice = flag.filter(|&on| on),
             "trimapp" => self.applique_trim = flag,
+            "appgrp" => self.applique_group = v.parse().ok(),
             "set" => self.agent_set = (v == "agent").then_some(true),
             "letters" => {
                 let said: Vec<(usize, Link)> = v
@@ -2168,6 +2177,9 @@ impl Params {
         }
         if let Some(on) = self.applique_trim {
             t.push(format!("trimapp={}", u8::from(on)));
+        }
+        if let Some(n) = self.applique_group {
+            t.push(format!("appgrp={n}"));
         }
         if self.agent_set == Some(true) {
             t.push("set=agent".into());
@@ -2683,6 +2695,19 @@ mod tests {
         assert_eq!(off.merged(&on).applique_trim, Some(true));
         assert_eq!(on.merged(&off).applique_trim, Some(false));
         assert_eq!(off.merged(&unset).applique_trim, Some(false));
+    }
+
+    #[test]
+    fn which_applique_a_step_is_of_round_trips_and_is_its_own() {
+        let step = Params::parse("applique step=cover appgrp=12");
+        assert_eq!(step.applique_group, Some(12));
+        assert_eq!(Params::parse(&step.tokens().join(" ")), step);
+        let whole = Params::parse("applique");
+        assert!(!whole.tokens().iter().any(|t| t.starts_with("appgrp")));
+        assert_eq!(Params::parse("applique appgrp=x").applique_group, None);
+        // Not its group's, as its step isn't.
+        assert_eq!(step.merged(&whole).applique_group, None);
+        assert_eq!(whole.merged(&step).applique_group, Some(12));
     }
 
     #[test]

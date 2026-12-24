@@ -932,6 +932,27 @@ impl Document {
             .filter(|(_, s)| !before.contains(&(s.id.clone(), s.part)))
             .map(|(i, _)| i)
             .collect();
+        // Copies of an appliqué's steps are another appliqué's: their own
+        // number, unless what they came from is gone (cut, and put back).
+        let mut groups: HashMap<u32, Vec<usize>> = HashMap::new();
+        for &i in &pasted {
+            if let Some(g) = self.shapes[i].params.applique_group {
+                groups.entry(g).or_default().push(i);
+            }
+        }
+        let mut groups: Vec<_> = groups.into_iter().collect();
+        groups.sort_unstable();
+        for (g, copies) in groups {
+            let there = self.shapes.iter().enumerate().any(|(k, s)| {
+                s.params.applique_group == Some(g)
+                    && !pasted.contains(&k)
+                    && copies.iter().any(|&c| self.shapes[c].params.step == s.params.step)
+            });
+            if there {
+                let fresh = self.free_applique_group(self.shapes[copies[0]].uid);
+                copies.iter().for_each(|&c| self.shapes[c].params.applique_group = Some(fresh));
+            }
+        }
         let linked: HashSet<_> = fragments.iter().filter_map(|f| f.pattern.as_deref())
             .filter(|p| self.pattern(p.id).is_some_and(|here| here.lines == p.lines))
             .map(|p| p.id).collect();

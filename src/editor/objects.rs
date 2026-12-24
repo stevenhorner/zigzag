@@ -103,6 +103,9 @@ pub fn give_settings(shape: &mut Shape, src: &Params) {
         join: own.join,
         keep: own.keep,
         step: own.step,
+        applique_group: own.applique_group,
+        // (Said by all the steps of one appliqué, or none.)
+        applique_trim: if own.step.is_some() { own.applique_trim } else { src.applique_trim },
         agent_set: own.agent_set,
         // (Its own text's letters: another's are of other glyphs.)
         letters: own.letters,

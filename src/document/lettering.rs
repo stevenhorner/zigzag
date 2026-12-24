@@ -1919,6 +1919,7 @@ impl Document {
             .ok_or_else(|| anyhow!("the text recorded there can't be read"))?;
         let mut params = s.params.clone();
         if params.step.take().is_some() {
+            params.applique_group = None;
             params.keep = None;
             let first = &self.shapes[members[0]].params;
             (params.trim_before, params.via) = (first.trim_before, first.via.clone());

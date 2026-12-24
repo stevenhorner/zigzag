@@ -133,6 +133,9 @@ pub enum Action {
     BreakIntoColumns,
     BreakApartApplique,
     AddAppliqueAround,
+    /// Stitch › Appliqué › Trim under overlaps: whether the appliqués
+    /// selected trim what's under them.
+    ToggleAppliqueTrim,
     SewAppliqueTogether,
     SewAppliqueEachPiece,
     FindStitch,
@@ -576,6 +579,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                     "Appliqué",
                     vec![
                         Item(Action::AddAppliqueAround, "Add Appliqué Around…", None),
+                        Item(Action::ToggleAppliqueTrim, "Trim under overlaps", None),
                         Sep,
                         Item(Action::BreakApartApplique, "Break Apart Appliqué", None),
                         Sub(
@@ -1096,6 +1100,7 @@ impl Studio {
             | Action::RotateDialog => has_objects,
             Action::BreakApartApplique => self.can_break_apart_applique(),
             Action::AddAppliqueAround => has_objects,
+            Action::ToggleAppliqueTrim => self.can_toggle_applique_trim(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::DiscardStitchEdits => self.has_stitch_edits(),
@@ -1229,6 +1234,7 @@ impl Studio {
             | Action::RotateDialog => has_objects,
             Action::BreakApartApplique => self.can_break_apart_applique(),
             Action::AddAppliqueAround => has_objects,
+            Action::ToggleAppliqueTrim => self.can_toggle_applique_trim(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::DiscardStitchEdits => self.has_stitch_edits(),
@@ -1319,6 +1325,7 @@ impl Studio {
             Action::ToggleRealisticThread => self.prefs.realistic_thread && self.realistic_thread_possible(),
             Action::ToggleEditConnections => self.prefs.edit_connections,
             Action::ToggleEditDirection => self.prefs.edit_direction,
+            Action::ToggleAppliqueTrim => self.applique_trim_on(),
             Action::ToggleDensity => self.ws.view_tools.density,
             Action::ToggleOrder => self.ws.view_tools.order_labels,
             Action::Panel(p) => self.dock.visible(p),
@@ -1594,6 +1601,7 @@ impl Studio {
             Action::AddOutline => self.add_outline_selected(),
             Action::BreakIntoColumns => self.break_into_columns_selected(),
             Action::BreakApartApplique => self.break_apart_applique_selected(Sewn::Apart),
+            Action::ToggleAppliqueTrim => self.toggle_applique_trim(),
             Action::AddAppliqueAround => self.layout.applique_around_dialog = Some(3.0),
             Action::SewAppliqueTogether => self.break_apart_applique_selected(Sewn::Together),
             Action::SewAppliqueEachPiece => self.break_apart_applique_selected(Sewn::EachPiece),

@@ -544,6 +544,10 @@ msgid "Add Appliqué Around…"
 msgstr "Ajouter un appliqué autour…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "Rogner sous les chevauchements"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Séparer l’appliqué"
 
@@ -6707,14 +6711,6 @@ msgstr "Ligne de placement deux fois"
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
 msgstr "Brode la ligne de placement aller et retour, pour mieux la voir."
-
-#: src/studio/dock.rs
-msgid "Trim under overlaps"
-msgstr "Rogner sous les chevauchements"
-
-#: src/studio/dock.rs
-msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
-msgstr "Les formes brodées avant celle-ci sont réduites là où elle les recouvre : le contour d’un appliqué est rogné, un satin passe dessous en point droit. Désactivé : rien n’est rogné ni passé en point droit en dessous. Nécessite aussi Supprimer les chevauchements dans le panneau Document."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

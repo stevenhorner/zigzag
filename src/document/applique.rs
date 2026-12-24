@@ -132,10 +132,12 @@ impl Document {
                 .zip(wanted.iter().copied())
                 .collect();
             let last = made.len() - 1;
+            let group = self.free_applique_group(uid);
             for (n, &(u, st)) in made.iter().enumerate() {
                 let k = self.index_of_uid(u).expect("made");
                 let p = &mut self.shapes[k].params;
                 p.step = Some(st);
+                p.applique_group = Some(group);
                 if n == last {
                     (p.trim, p.stop, p.join) = (trim, stop, join);
                 } else {
@@ -234,6 +236,39 @@ impl Document {
         self.move_to(&order, in_order[0].0);
         self.sync()?;
         Ok(order.iter().filter_map(|&u| self.index_of_uid(u)).collect())
+    }
+
+    /// A number for the steps of an appliqué to share (see
+    /// [`crate::params::Params::applique_group`]): `uid`, the appliqué's
+    /// own, unless one broken apart before has it (uids start again each
+    /// time a file is opened, and these are saved in it).
+    pub(super) fn free_applique_group(&self, uid: usize) -> u32 {
+        let used = || self.shapes.iter().filter_map(|s| s.params.applique_group);
+        u32::try_from(uid)
+            .ok()
+            .filter(|&n| used().all(|g| g != n))
+            .or_else(|| used().max().unwrap_or(0).checked_add(1))
+            // (Only a file made up by hand has the last number there is.)
+            .or_else(|| (0..u32::MAX).find(|&n| used().all(|g| g != n)))
+            .unwrap_or(0)
+    }
+
+    /// Turn "Trim under overlaps" on or off for the appliqués `indices`
+    /// are, or are steps of: all the steps of each, picked or not (see
+    /// [`crate::params::Params::applique_trim`]).
+    pub fn set_applique_trim(&mut self, indices: &[usize], on: bool) {
+        for i in self.applique_siblings(indices) {
+            self.shapes[i].params.applique_trim = Some(on);
+        }
+    }
+
+    /// The appliqués among `indices`, with every other step of those
+    /// broken apart; in document order.
+    pub fn applique_siblings(&self, indices: &[usize]) -> Vec<usize> {
+        let pieces = crate::design::applique_pieces(&self.shapes);
+        let picked: std::collections::HashSet<usize> =
+            indices.iter().filter_map(|&i| pieces.get(i).copied().flatten()).collect();
+        (0..self.shapes.len()).filter(|&i| pieces[i].is_some_and(|p| picked.contains(&p))).collect()
     }
 
     /// `uids` with the appliqué texts among them made outlines: each whole
@@ -577,6 +612,68 @@ mod tests {
         assert!(made.iter().all(|&i| d.shapes[i].params.join.is_none()));
         assert_eq!(made.len(), plain.len());
         assert_eq!(d.plan().stitch_count(), e.plan().stitch_count(), "no run between the pieces");
+    }
+
+    #[test]
+    fn the_steps_of_an_applique_share_a_number_whatever_order_they_are_sewn_in() {
+        let mut d = doc();
+        let all: Vec<usize> = (0..d.shapes.len()).collect();
+        d.break_apart_applique(&all, Sewn::Apart).unwrap();
+        let groups = |d: &Document| {
+            ["leaf", "moon"].map(|n| {
+                let of = ["placement", "tack-down", "cover"]
+                    .map(|w| d.shapes[named(d, &format!("{n}_{w}"))].params.applique_group);
+                assert!(of[0].is_some() && of.iter().all(|g| *g == of[0]), "{n}: {of:?}");
+                of[0]
+            })
+        };
+        let first = groups(&d);
+        assert_ne!(first[0], first[1]);
+        assert_eq!(d.shapes[named(&d, "dot")].params.applique_group, None);
+        for sewn in [Sewn::Together, Sewn::EachPiece] {
+            let all: Vec<usize> = (0..d.shapes.len()).collect();
+            d.break_apart_applique(&all, sewn).unwrap();
+            assert_eq!(groups(&d), first, "{sewn:?}");
+        }
+        // Saved and opened, where objects are numbered afresh: another
+        // broken apart there has a number of its own.
+        let mut d = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+        assert_eq!(groups(&d), first);
+        for (i, s) in d.shapes.iter_mut().enumerate() {
+            s.params.applique_group = s.params.applique_group.map(|g| if Some(g) == first[0] { i as u32 } else { g });
+        }
+        let dot = named(&d, "dot");
+        let uid = d.shapes[dot].uid;
+        for s in d.shapes.iter_mut().filter(|s| s.params.step.is_some()) {
+            s.params.applique_group = Some(uid as u32);
+        }
+        d.shapes[dot].params.kind = Some(Kind::Applique);
+        let made = d.break_apart_applique(&[dot], Sewn::Apart).unwrap();
+        assert!(made.iter().all(|&i| d.shapes[i].params.applique_group == Some(uid as u32 + 1)));
+    }
+
+    #[test]
+    fn copies_of_an_appliques_steps_are_another_applique() {
+        use crate::geom::P;
+        let mut d = doc();
+        let leaf = named(&d, "leaf");
+        let made = d.break_apart_applique(&[leaf], Sewn::Apart).unwrap();
+        let was = d.shapes[made[0]].params.applique_group;
+        let copies = d.duplicate(&made, P::new(30.0, 30.0)).unwrap();
+        let now = d.shapes[copies[0]].params.applique_group;
+        assert!(copies.len() == 3 && now.is_some() && now != was);
+        assert!(copies.iter().all(|&i| d.shapes[i].params.applique_group == now));
+        assert_eq!(d.applique_siblings(&copies[..1]), copies);
+        // Cut and put back, a step is still its appliqué's.
+        let cover = *copies.last().unwrap();
+        let cut = d.copy(&[cover]).unwrap();
+        d.delete_many(&[cover]).unwrap();
+        let back = d.paste(&cut, P::default()).unwrap();
+        assert_eq!(d.shapes[back[0]].params.applique_group, now);
+        // Set on one step, it's set on them all, and on no other's.
+        d.set_applique_trim(&back, false);
+        let off: Vec<_> = d.shapes.iter().filter(|s| s.params.applique_trim == Some(false)).collect();
+        assert!(off.len() == 3 && off.iter().all(|s| s.params.applique_group == now));
     }
 
     #[test]

@@ -541,6 +541,10 @@ msgid "Add Appliqué Around…"
 msgstr ""
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr ""
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr ""
 
@@ -6703,14 +6707,6 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Trim under overlaps"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Shapes sewn before this one are trimmed where this one covers them: cut back where it covers an appliqué, run under where it covers a satin. Off: nothing under it is trimmed or run under. Also needs Remove overlaps in the Document panel."
 msgstr ""
 
 #: src/studio/dock.rs

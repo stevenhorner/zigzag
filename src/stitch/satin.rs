@@ -1332,7 +1332,8 @@ const AT_END: f64 = 1e-6;
 const HIDDEN_RUN: f64 = 25.0;
 
 /// Where a column is hidden: where `hidden` says so of the stitch straight
-/// across it, from rail a to rail b.
+/// across it, given its ends on rail a and rail b (all of that stitch, or
+/// only its middle, is up to `hidden`).
 pub fn hidden_stretches(r: &Rails, hidden: impl Fn(P, P) -> bool) -> Stretches {
     let Some(al) = Along::new(r) else {
         return Vec::new();

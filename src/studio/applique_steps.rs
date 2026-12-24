@@ -50,6 +50,38 @@ impl Studio {
         })
     }
 
+    /// Whether there's an appliqué, whole or a step of one, for Stitch ›
+    /// Appliqué › Trim under overlaps to be about.
+    pub(crate) fn can_toggle_applique_trim(&self) -> bool {
+        self.selected_appliques() != (0, 0)
+    }
+
+    /// Whether every appliqué selected trims what's under it: the menu's
+    /// check mark. (Not where any of them doesn't: choosing it then turns
+    /// it on for them all.)
+    pub(crate) fn applique_trim_on(&self) -> bool {
+        self.can_toggle_applique_trim() && {
+            let doc = &self.ed.doc;
+            doc.applique_siblings(&self.sel_indices())
+                .into_iter()
+                .all(|i| doc.shapes[i].params.applique_trim != Some(false))
+        }
+    }
+
+    /// Turn it off for the appliqués selected if it's on for all of them,
+    /// else on, with every step of those broken apart. One undo step.
+    pub(crate) fn toggle_applique_trim(&mut self) {
+        if !self.can_toggle_applique_trim() {
+            return;
+        }
+        let (idx, on) = (self.sel_indices(), !self.applique_trim_on());
+        // (Nothing in it can fail.)
+        let _ = self.structural(|d| {
+            d.set_applique_trim(&idx, on);
+            Ok(())
+        });
+    }
+
     /// Break the selected appliqués apart, sewn as `sewn` says. One undo
     /// step.
     pub(crate) fn break_apart_applique_selected(&mut self, sewn: Sewn) {
@@ -162,6 +194,55 @@ mod tests {
         h.run_steps(3);
         assert!(h.query_by_label_contains("Sews the tack-down alone").is_some());
         assert!(h.query_by_label("Cover").is_none(), "the cover's settings are the cover's");
+    }
+
+    #[test]
+    fn trim_under_overlaps_is_checked_and_set_from_the_menu() {
+        let toggle = Action::ToggleAppliqueTrim;
+        assert!(crate::commands::all_actions().iter().any(|(a, label, _)| *a == toggle && *label == "Trim under overlaps"));
+        let mut h = studio();
+        let trims = |h: &Harness<'_, Studio>, name: &str| -> Vec<Option<bool>> {
+            let s = h.state();
+            (0..s.ed.names.len())
+                .filter(|&i| s.ed.names[i].starts_with(name))
+                .map(|i| s.ed.doc.shapes[i].params.applique_trim)
+                .collect()
+        };
+        h.state_mut().set_selection(&[]);
+        assert!(!h.state().action_enabled(toggle) && !h.state().action_enabled_with(toggle, &h.state().menu_state()));
+        // Whole.
+        let (leaf, moon) = (named(&h, "leaf"), named(&h, "moon"));
+        h.state_mut().set_selection(&[leaf]);
+        assert!(h.state().action_enabled(toggle) && h.state().action_enabled_with(toggle, &h.state().menu_state()));
+        assert_eq!(h.state().action_checked(toggle), Some(true));
+        let undo = h.state().ed.undo.len();
+        h.state_mut().run_action(toggle);
+        assert_eq!(h.state().ed.undo.len(), undo + 1, "one undo step");
+        assert_eq!((trims(&h, "leaf"), trims(&h, "moon")), (vec![Some(false)], vec![None]));
+        assert_eq!(h.state().action_checked(toggle), Some(false));
+        // One on and one off isn't on: it's turned on for both.
+        h.state_mut().set_selection(&[leaf, moon]);
+        assert_eq!(h.state().action_checked(toggle), Some(false));
+        h.state_mut().run_action(toggle);
+        assert_eq!((trims(&h, "leaf"), trims(&h, "moon")), (vec![Some(true)], vec![Some(true)]));
+        // Broken apart: one step picked, all of its appliqué's set.
+        h.state_mut().run_action(Action::SewAppliqueTogether);
+        planned(&mut h);
+        let cover = named(&h, "leaf cover");
+        h.state_mut().set_selection(&[cover]);
+        assert!(h.state().action_enabled(toggle));
+        assert_eq!(h.state().action_checked(toggle), Some(true));
+        h.state_mut().run_action(toggle);
+        assert_eq!((trims(&h, "leaf"), trims(&h, "moon")), (vec![Some(false); 3], vec![Some(true); 3]));
+        let tack = named(&h, "leaf tack-down");
+        h.state_mut().set_selection(&[tack]);
+        assert_eq!(h.state().action_checked(toggle), Some(false));
+        assert!(h.state_mut().apply_history(crate::app::History::Undo));
+        assert_eq!(trims(&h, "leaf"), vec![Some(true); 3]);
+        // An agent's, on one step, is on all of them too.
+        let r = h.state_mut().run_tool("set_object", &json!({ "object": "moon cover", "applique_trim": false }));
+        assert!(!r.is_error, "{r:?}");
+        assert_eq!((trims(&h, "leaf"), trims(&h, "moon")), (vec![Some(true); 3], vec![Some(false); 3]));
     }
 
     #[test]
